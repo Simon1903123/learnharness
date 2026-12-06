@@ -308,8 +308,11 @@ export function createProberTools(
 	// AgentTool record BEFORE the filter (a conditional spread of two
 	// differently-typed literals makes the whole object's type a union —
 	// unusable as Record<string, AgentTool<any>> downstream).
+	// Mixed mechanics: both probe-phase quizzing tools at once.
 	const quizzing: Record<string, AgentTool<any>> =
-		mechanics === "free" ? { recall: probeExplainTool } : { probe: probeQuizTool };
+		mechanics === "mixed"
+			? { probe: probeQuizTool, recall: probeExplainTool }
+			: mechanics === "free" ? { recall: probeExplainTool } : { probe: probeQuizTool };
 	// healToolRecord (owner, 2026-10-09 — the whitehead generalization):
 	// the standard argument heal over the WHOLE registry — every tool,
 	// not just the one the latest wobble incident landed on.
@@ -418,15 +421,20 @@ export interface TeacherToolContext extends PlanToolContext {
  *  managed, NOT individually toggleable: quiz/explain never pass through
  *  filterEnabledTools (the 2026-09-19 wedge ruling stands — a quiz-less
  *  prober collapses its assessment flow). */
-export function quizMechanics(enabled?: EnabledTools): "choice" | "free" {
+export function quizMechanics(enabled?: EnabledTools): QuizMechanics {
+	if (enabled?.mixed === true) return "mixed";
 	return enabled?.explain === true ? "free" : "choice";
 }
+
+/** The three quizzing mechanics: multiple choice only, free recall only,
+ *  or mixed — both quizzing tools armed, the agent picks per question. */
+export type QuizMechanics = "choice" | "free" | "mixed";
 
 /** Strip the mechanics keys so filterEnabledTools can never drop the
  *  quizzing tools (the derivation above is their only switch). */
 function withoutMechanics(enabled?: EnabledTools): EnabledTools | undefined {
 	if (!enabled) return undefined;
-	const { explain: _e, quiz: _q, ...rest } = enabled;
+	const { explain: _e, quiz: _q, mixed: _m, ...rest } = enabled;
 	return rest;
 }
 
@@ -440,8 +448,11 @@ export function createTeacherTools(
 	const mechanics = quizMechanics(enabled);
 	// Same widening as the prober's (see above) — the conditional spread of
 	// two differently-typed literals collapses into an unusable union type.
+	// Mixed mechanics: both teach-phase quizzing tools at once.
 	const quizzing: Record<string, AgentTool<any>> =
-		mechanics === "free" ? { explain: teachExplainToolFor(ctx) } : { quiz: teachQuizToolFor(ctx) };
+		mechanics === "mixed"
+			? { quiz: teachQuizToolFor(ctx), explain: teachExplainToolFor(ctx) }
+			: mechanics === "free" ? { explain: teachExplainToolFor(ctx) } : { quiz: teachQuizToolFor(ctx) };
 	// healToolRecord — same standard as the prober's registry (above).
 	return healToolRecord(
 		filterEnabledTools(

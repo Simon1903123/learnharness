@@ -291,6 +291,16 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 		const free = createProberTools(ctx, { explain: true });
 		assert.deepEqual(Object.keys(free).sort(), ["ask_user_question", "find", "grep", "ls", "pdf", "probe_done", "read", "recall", "research"]);
 		assert.ok(createProberTools(ctx, { probe_done: false }).probe_done, "probe_done always-on");
+		// Mixed mechanics: tools.mixed === true arms BOTH probe-phase quizzing
+		// tools, and wins over explain.
+		const mixedSet = ["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "recall", "research"];
+		assert.deepEqual(Object.keys(createProberTools(ctx, { mixed: true })).sort(), mixedSet);
+		assert.deepEqual(Object.keys(createProberTools(ctx, { mixed: true, explain: true })).sort(), mixedSet);
+		assert.deepEqual(
+			Object.keys(createProberTools(ctx, { mixed: false })).sort(),
+			["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "research"],
+			"mixed:false is never a tool filter — it just means not mixed",
+		);
 	});
 
 	it("createTeacherTools: {research: false} removes exactly research; unknown keys are no-ops", () => {
@@ -323,6 +333,11 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 			freeFull.filter((t) => t !== "research"),
 			"mechanics and plain toggles compose",
 		);
+
+		// Mixed mechanics: both teach quizzing tools at once.
+		const mixedFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "quiz", "read", "research", "show_image", "visual"];
+		assert.deepEqual(Object.keys(createTeacherTools(ctx, { mixed: true })).sort(), mixedFull);
+		assert.deepEqual(Object.keys(createTeacherTools(ctx, { mixed: true, explain: false })).sort(), mixedFull);
 	});
 });
 

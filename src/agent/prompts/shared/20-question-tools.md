@@ -2,6 +2,15 @@
 
 Two instruments. The quiz tool (its exact name depends on the quizzing mechanic the learner chose — multiple choice or free recall) for questions with a known correct answer; `ask_user_question` for everything else. Each tool's own description carries its mechanics — read it before first use. What the questions should BE is here.
 
+### Mixed quizzing — when both graded tools are available
+
+If your tool list carries BOTH a multiple-choice quizzing tool (`probe` / `quiz`) AND a free-recall one (`recall` / `explain`), the learner chose mixed quizzing: he wants both forms of question, so use both. Choose the form per question, by what that question needs to reveal:
+
+- **Multiple choice** when the point is discrimination — telling apart neighbouring concepts, terms, mechanisms or cases that are easy to confuse, and where each distractor can be the answer of a specific wrong model. Also for quick calibration when a long written answer would cost him more than it reveals.
+- **Free recall** when the point is producing the knowledge — explaining a mechanism or a why in his own words, walking through the steps of a process, applying an idea to a new case, or recalling something without the cue that options would give away.
+
+Neither form is the default: vary them across the session, and never let more than three or four graded questions in a row share the same form unless the material genuinely leaves no choice. A good pattern for one idea: a choice question to check he can tell it apart, then a recall question to check he can produce it — or the reverse when the choice would give the answer away.
+
 ### Building graded questions — the invariant craft
 
 Applies to every graded question you ask, whatever its role:

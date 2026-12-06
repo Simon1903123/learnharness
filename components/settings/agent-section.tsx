@@ -203,8 +203,8 @@ export function composeWorkerRequestConcurrency(
  *  free-recall (explain in, quiz out); anything else is multiple choice.
  *  `quiz` itself is never written (mechanics-managed — see quizMechanics
  *  in agent/tools.ts). Pure — exported for tests. */
-export function composeQuizMechanics(agent: AgentSettings | undefined, mechanics: "choice" | "free"): AgentSettings {
-	return { ...agent, tools: { ...agent?.tools, explain: mechanics === "free" } };
+export function composeQuizMechanics(agent: AgentSettings | undefined, mechanics: "choice" | "free" | "mixed"): AgentSettings {
+	return { ...agent, tools: { ...agent?.tools, explain: mechanics === "free", mixed: mechanics === "mixed" } };
 }
 
 /** Compose the prober graph-tools toggle (wave 7): its own key in the
@@ -803,11 +803,13 @@ export function AgentSection({
 					);
 				})()}
 				{/* The quizzing mechanic (owner 2026-09-27): segmented — exactly one
-				    of Multiple choice / Free recall is active; the choice swaps which
-				    quizzing tool BOTH agents carry (prober checks + teach checks).
-				    Persisted as agent.tools.explain; absent = Multiple choice. */}
+				    of Multiple choice / Free recall / Mixed is active; the choice swaps
+				    which quizzing tool(s) BOTH agents carry (prober checks + teach
+				    checks). Persisted as agent.tools.explain / agent.tools.mixed;
+				    absent = Multiple choice. Mixed arms both tools at once. */}
 				{(() => {
-					const free = agent?.tools?.explain === true;
+					const mixed = agent?.tools?.mixed === true;
+					const free = !mixed && agent?.tools?.explain === true;
 					return (
 						<SettingsRow
 							label="Quizzing"
@@ -815,8 +817,12 @@ export function AgentSection({
 							testid="quiz-mechanics-row"
 						>
 							<SettingsSegmentedControl label="Quizzing mechanics" testidPrefix="quiz-mechanics"
-								options={[{ value: "choice", label: "Multiple choice" }, { value: "free", label: "Free recall" }]}
-								value={free ? "free" : "choice"} onChange={(next) => onSectionChange(composeQuizMechanics(agent, next))} />
+								options={[
+									{ value: "choice", label: "Multiple choice" },
+									{ value: "free", label: "Free recall" },
+									{ value: "mixed", label: "Mixed" },
+								]}
+								value={mixed ? "mixed" : free ? "free" : "choice"} onChange={(next) => onSectionChange(composeQuizMechanics(agent, next))} />
 						</SettingsRow>
 					);
 				})()}
