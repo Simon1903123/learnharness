@@ -94,7 +94,9 @@ describe("raw builtin answer validation uses existing grader", () => {
 		assert.doesNotThrow(() => validatePluginBuiltinSubmissionAnswer(question, answer({ values: ["a"], other: "  ", text: "", dontKnow: false })));
 		const textQuestion: QuestionData = { ...question, kind: "explain", mode: "text" };
 		assert.doesNotThrow(() => validatePluginBuiltinSubmissionAnswer(textQuestion, answer({ text: "", images: [image], values: [], other: " ", dontKnow: false })));
-		for (const invalid of [{}, { values: ["a"], text: "x" }, { text: "x", confidence: 20 }, { text: "x", dontKnow: true }]) assert.throws(() => validatePluginBuiltinSubmissionAnswer(textQuestion, answer(invalid)));
+		for (const invalid of [{}, { values: ["a"], text: "x" }, { text: "x", dontKnow: true }]) assert.throws(() => validatePluginBuiltinSubmissionAnswer(textQuestion, answer(invalid)));
+		// Simone's fork: open answers carry a stated confidence too.
+		assert.equal(validatePluginBuiltinSubmissionAnswer(textQuestion, answer({ text: "x", confidence: 20 })).confidence, 20);
 	});
 	it("preserves ask multi-select Other combinations but rejects single-select combinations", () => {
 		const ask = { ...question, kind: "ask" as const, mode: "multi-select" as const };

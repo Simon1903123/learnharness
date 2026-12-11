@@ -198,3 +198,14 @@ describe("the home's exam mode", () => {
 		assert.match(text, /score × 30 \/ 100/);
 	});
 });
+
+describe("the built-in submission path accepts confidence on open answers", () => {
+	it("explain keeps it, ask still refuses it", async () => {
+		const { validatePluginBuiltinSubmissionAnswer } = await import("../src/core/plugin-submissions.ts");
+		const explain: QuestionData = { id: "e", kind: "explain", question: "Why?", mode: "text", options: [], createdAt: new Date(0).toISOString() };
+		const req = validatePluginBuiltinSubmissionAnswer(explain, { text: "Because", confidence: 70, images: [] } as never);
+		assert.equal(req.confidence, 70);
+		const ask: QuestionData = { id: "a", kind: "ask", question: "Which?", mode: "text", options: [], createdAt: new Date(0).toISOString() };
+		assert.throws(() => validatePluginBuiltinSubmissionAnswer(ask, { text: "x", confidence: 70, images: [] } as never), /quiz and explain/);
+	});
+});
