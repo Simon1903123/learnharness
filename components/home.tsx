@@ -25,7 +25,7 @@ import type { TurnUsage } from "@/src/core";
  *  practice prompt's exam section recognizes; a typed prefix is kept. */
 export function examTitle(topic: string): string {
 	const t = topic.trim();
-	return /^simulazione d'esame/i.test(t) ? t : `Simulazione d'esame: ${t}`;
+	return /^exam simulation/i.test(t) ? t : `Exam simulation: ${t}`;
 }
 
 /**
@@ -287,7 +287,7 @@ export function Home({
 								void start();
 							}
 						}}
-						placeholder={mode === "exam" ? "Su cosa vuoi la simulazione d'esame? (es. capitoli 1–3, allega i riassunti)" : mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
+						placeholder={mode === "exam" ? "What should the exam cover? (e.g. chapters 1–3 — attach your summaries)" : mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
 						autoFocus
 						className="field-sizing-content lh-input max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 outline-none placeholder:text-muted-foreground"
 					/>
@@ -327,7 +327,7 @@ export function Home({
 									>
 										{m === "practice" ? <DumbbellIcon aria-hidden="true" className="size-3" /> : null}
 										{m === "exam" ? <GraduationCapIcon aria-hidden="true" className="size-3" /> : null}
-										{m === "teach" ? "Teach" : m === "practice" ? "Practice" : "Esame"}
+										{m === "teach" ? "Teach" : m === "practice" ? "Practice" : "Exam"}
 									</button>
 								))}
 							</div>

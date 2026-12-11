@@ -132,7 +132,7 @@ export function ConcludeCard({ part }: ArtifactPartProps) {
 			</div>
 			{scored && (
 				<div className="mb-1">
-					<ScoreBadgeRow score={scored.score} context={scored.context} label="Punteggio" />
+					<ScoreBadgeRow score={scored.score} context={scored.context} label="Score" />
 				</div>
 			)}
 			{/* The verdict — plain prose under the heading, no 'Verdict:' label

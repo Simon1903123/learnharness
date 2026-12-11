@@ -249,7 +249,7 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 		const label = outcome !== "" ? `**${outcomeLabel(outcome)}.**` : "**Concluded.**";
 		const body = [verdict !== undefined ? `${label} ${verdict}` : label];
 		const score = scoreValue(args?.score);
-		if (score !== undefined) body.push(`**Punteggio:** ${score}/100`);
+		if (score !== undefined) body.push(`**Score:** ${score}/100`);
 		// The reveal (owner round, 2026-10-05): the solution committed at
 		// pose time — the newest cleanly-posed problem before this conclude.
 		const input = problemInputForConclude(ctx.messages, result.toolCallId);
@@ -264,7 +264,7 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 		const score = scoreValue(args?.score);
 		if (score !== undefined) {
 			const reason = typeof args?.reason === "string" && args.reason.trim() ? ` — ${args.reason.trim()}` : "";
-			return { heading: "Punteggio", body: [`**${score}/100**${reason}`] };
+			return { heading: "Score", body: [`**${score}/100**${reason}`] };
 		}
 	}
 

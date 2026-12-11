@@ -26,22 +26,22 @@ describe("ScoreCard", () => {
 			<ScoreCard part={part({ input: { score: 72, reason: "Right idea, missed the nonce" }, scoreContext: { confidence: 60, average: 65, count: 3 } })} />,
 		);
 		assert.match(html, /data-testid="score-card"/);
-		assert.match(html, /Punteggio/);
+		assert.match(html, /Score/);
 		assert.match(html, /72\/100/);
 		assert.match(html, /Right idea, missed the nonce/);
-		assert.match(html, /sicurezza 60%/);
-		assert.match(html, /media sessione 65\/100 · 3 voti/);
-		assert.doesNotMatch(html, /sicuro ma sbagliato|sapevi più/, "calibrated: no note");
+		assert.match(html, /confidence 60%/);
+		assert.match(html, /session average 65\/100 · 3 scores/);
+		assert.doesNotMatch(html, /confident but wrong|knew more/, "calibrated: no note");
 	});
 
 	it("names a confident miss and an unsure hit", () => {
 		const over = renderToStaticMarkup(<ScoreCard part={part({ input: { score: 25, reason: "r" }, scoreContext: { confidence: 90, average: 25, count: 1 } })} />);
-		assert.match(over, /sicuro ma sbagliato/);
+		assert.match(over, /confident but wrong/);
 		const under = renderToStaticMarkup(<ScoreCard part={part({ input: { score: 85, reason: "r" }, scoreContext: { confidence: 20, average: 85, count: 1 } })} />);
-		assert.match(under, /sapevi più di quanto pensavi/);
+		assert.match(under, /knew more than you thought/);
 		const one = renderToStaticMarkup(<ScoreCard part={part({ input: { score: 85, reason: "r" }, scoreContext: { average: 85, count: 1 } })} />);
-		assert.match(one, /1 voto/);
-		assert.doesNotMatch(one, /sicurezza/, "no stated confidence, no readout");
+		assert.match(one, /1 score\b/);
+		assert.doesNotMatch(one, /confidence \d/, "no stated confidence, no readout");
 	});
 
 	it("renders nothing for a refused or still-incomplete call", () => {
@@ -57,7 +57,7 @@ describe("ConcludeCard score row", () => {
 			<ConcludeCard part={part({ type: "tool-conclude", input: { outcome: "solved", verdict: "Clean.", score: 92 }, reveal: "S.", scoreContext: { average: 80, count: 2 } })} />,
 		);
 		assert.match(html, /92\/100/);
-		assert.match(html, /media sessione 80\/100 · 2 voti/);
+		assert.match(html, /session average 80\/100 · 2 scores/);
 		assert.ok(html.indexOf("92/100") < html.indexOf("Clean."), "score above the verdict");
 	});
 

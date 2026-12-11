@@ -19,7 +19,7 @@ export const scoreInputSchema = Type.Object({
 	}),
 	reason: Type.String({
 		description:
-			"REQUIRED — one short line: what earned the points and what cost them. In the learner's language.",
+			"REQUIRED — one short line, in English: what earned the points and what cost them.",
 	}),
 });
 

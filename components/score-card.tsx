@@ -39,18 +39,18 @@ export function ScoreBadgeRow({ score, context, label }: { score: number; contex
 			<StatusBadge text={`${score}/100`} color={BAND_COLOR[scoreBand(score)]} />
 			{context?.confidence !== undefined && (
 				<span data-testid="score-confidence" className="normal-case tracking-normal">
-					sicurezza {context.confidence}%
+					confidence {context.confidence}%
 				</span>
 			)}
 			{calibration === "overconfident" && (
-				<StatusBadge text="sicuro ma sbagliato" color="var(--lh-error)" />
+				<StatusBadge text="confident but wrong" color="var(--lh-error)" />
 			)}
 			{calibration === "underconfident" && (
-				<StatusBadge text="sapevi più di quanto pensavi" color="var(--lh-warning)" />
+				<StatusBadge text="knew more than you thought" color="var(--lh-warning)" />
 			)}
 			{context && (
 				<span data-testid="score-average" className="ml-auto normal-case tracking-normal text-muted-foreground/70">
-					media sessione {context.average}/100 · {context.count} {context.count === 1 ? "voto" : "voti"}
+					session average {context.average}/100 · {context.count} {context.count === 1 ? "score" : "scores"}
 				</span>
 			)}
 		</div>
@@ -66,7 +66,7 @@ export function ScoreCard({ part }: ArtifactPartProps) {
 	const context = readContext(part.scoreContext);
 	return (
 		<div data-testid="score-card" className="lh-card-enter my-1 rounded-xl border bg-card px-4 py-3">
-			<ScoreBadgeRow score={score} context={context} label="Punteggio" />
+			<ScoreBadgeRow score={score} context={context} label="Score" />
 			{reason.length > 0 && (
 				<div className="mt-1 text-sm text-foreground/50">
 					<ToolContentResponse>{reason}</ToolContentResponse>
