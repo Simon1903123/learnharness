@@ -178,3 +178,23 @@ describe("open answers record a stated confidence", () => {
 		assert.equal(buildAnswer(qd, { dontKnow: false, values: [], text: "x" }).confidence, undefined);
 	});
 });
+
+describe("the home's exam mode", () => {
+	it("titles the practice session as an exam simulation, once", async () => {
+		const { examTitle } = await import("../components/home.tsx");
+		assert.equal(examTitle("capitoli 1-3"), "Simulazione d'esame: capitoli 1-3");
+		assert.equal(examTitle("  Simulazione d'esame: cap 2 "), "Simulazione d'esame: cap 2");
+		assert.equal(examTitle("simulazione d'esame su TLS"), "simulazione d'esame su TLS");
+	});
+
+	it("the practice prompt carries the exam section after the doctrine", async () => {
+		const { listSourceSegments } = await import("../src/agent/prompt-segments.ts");
+		const paths = listSourceSegments("practice").map((s) => s.path);
+		assert.ok(paths.indexOf("practice/20-exam-simulation.md") > paths.indexOf("practice/10-doctrine.md"));
+		const { readFileSync } = await import("node:fs");
+		const text = readFileSync(new URL("../src/agent/prompts/practice/20-exam-simulation.md", import.meta.url), "utf8");
+		assert.match(text, /Simulazione d'esame/);
+		assert.match(text, /No hints/);
+		assert.match(text, /score × 30 \/ 100/);
+	});
+});
