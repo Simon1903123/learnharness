@@ -289,11 +289,12 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 		// The mechanic switch (owner 2026-09-27): tools.explain === true arms
 		// free-recall — explain in, quiz out, exactly one quizzing tool.
 		const free = createProberTools(ctx, { explain: true });
-		assert.deepEqual(Object.keys(free).sort(), ["ask_user_question", "find", "grep", "ls", "pdf", "probe_done", "read", "recall", "research"]);
+		// Simone's fork: open-answer mechanics also arm the score tool.
+		assert.deepEqual(Object.keys(free).sort(), ["ask_user_question", "find", "grep", "ls", "pdf", "probe_done", "read", "recall", "research", "score"]);
 		assert.ok(createProberTools(ctx, { probe_done: false }).probe_done, "probe_done always-on");
 		// Mixed mechanics: tools.mixed === true arms BOTH probe-phase quizzing
 		// tools, and wins over explain.
-		const mixedSet = ["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "recall", "research"];
+		const mixedSet = ["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "recall", "research", "score"];
 		assert.deepEqual(Object.keys(createProberTools(ctx, { mixed: true })).sort(), mixedSet);
 		assert.deepEqual(Object.keys(createProberTools(ctx, { mixed: true, explain: true })).sort(), mixedSet);
 		assert.deepEqual(
@@ -326,7 +327,7 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 
 		// The mechanic switch (owner 2026-09-27): free-recall swaps the teach
 		// quiz for the teach explain — one quizzing tool, whichever is armed.
-		const freeFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "read", "research", "show_image", "visual"];
+		const freeFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "read", "research", "score", "show_image", "visual"];
 		assert.deepEqual(Object.keys(createTeacherTools(ctx, { explain: true })).sort(), freeFull);
 		assert.deepEqual(
 			Object.keys(createTeacherTools(ctx, { explain: true, research: false })).sort(),
@@ -335,7 +336,7 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 		);
 
 		// Mixed mechanics: both teach quizzing tools at once.
-		const mixedFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "quiz", "read", "research", "show_image", "visual"];
+		const mixedFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "quiz", "read", "research", "score", "show_image", "visual"];
 		assert.deepEqual(Object.keys(createTeacherTools(ctx, { mixed: true })).sort(), mixedFull);
 		assert.deepEqual(Object.keys(createTeacherTools(ctx, { mixed: true, explain: false })).sort(), mixedFull);
 	});

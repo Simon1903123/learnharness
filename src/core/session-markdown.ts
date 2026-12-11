@@ -15,6 +15,7 @@
  * (plugin problems, and practice thinking in the learner record).
  */
 
+import { SCORE_TOOL, scoreValue } from "./scores.ts";
 import { citationsToReadableText } from "./citations.ts";
 import type { LhMessage } from "./native-messages.ts";
 import {
@@ -218,7 +219,8 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 			const text = `The learner answered in his own words: ${out.text.trim()}`;
 			body.push(learnerRecord ? { quotedText: text } : text);
 		}
-		if (learnerRecord && isChoice && !out?.dismissed && !out?.dontKnow && typeof out?.confidence === "number" && Number.isFinite(out.confidence)) {
+		// Simone's fork: open answers record a stated confidence too.
+		if (learnerRecord && !out?.dismissed && !out?.dontKnow && typeof out?.confidence === "number" && Number.isFinite(out.confidence)) {
 			body.push(`**Confidence:** ${out.confidence}%`);
 		}
 		appendThinking(body, out, learnerRecord);
@@ -246,12 +248,24 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 		if (outcome === "dismissed") return { heading: "Concluded", body: ["The learner skipped this problem."] };
 		const label = outcome !== "" ? `**${outcomeLabel(outcome)}.**` : "**Concluded.**";
 		const body = [verdict !== undefined ? `${label} ${verdict}` : label];
+		const score = scoreValue(args?.score);
+		if (score !== undefined) body.push(`**Punteggio:** ${score}/100`);
 		// The reveal (owner round, 2026-10-05): the solution committed at
 		// pose time — the newest cleanly-posed problem before this conclude.
 		const input = problemInputForConclude(ctx.messages, result.toolCallId);
 		const solution = typeof input?.modelSolution === "string" && input.modelSolution.trim() ? input.modelSolution.trim() : undefined;
 		if (solution !== undefined) body.push(`> **Model solution**\n>\n> ${solution.replace(/\n/g, "\n> ")}`);
 		return { heading: "Concluded", body };
+	}
+
+	// The lesson score (Simone's fork): the 1–100 badge of an open answer.
+	if (ctx !== undefined && result.toolName === SCORE_TOOL && !result.isError) {
+		const args = ctx.calls.get(result.toolCallId)?.args;
+		const score = scoreValue(args?.score);
+		if (score !== undefined) {
+			const reason = typeof args?.reason === "string" && args.reason.trim() ? ` — ${args.reason.trim()}` : "";
+			return { heading: "Punteggio", body: [`**${score}/100**${reason}`] };
+		}
 	}
 
 	if (result.toolName === "ask_user_question") {

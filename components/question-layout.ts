@@ -301,7 +301,9 @@ export function createQuestionProbe(parts: QuestionParts, host: HTMLElement = pa
 	// Drafts never count: a typed Other answer measures as the empty field.
 	const question = cloneWithImageSizes(parts.question) as HTMLElement;
 	const options = parts.options ? withoutDrafts(cloneWithImageSizes(parts.options) as HTMLElement) : null;
-	const confidence = options && parts.confidence ? (parts.confidence.cloneNode(true) as HTMLElement) : null;
+	// Open answers (Simone's fork) carry a confidence row with no options:
+	// it measures in the stacked arrangement only (columns need options).
+	const confidence = parts.confidence ? (parts.confidence.cloneNode(true) as HTMLElement) : null;
 	// STACKED: the live stacked card's box model (16px sides throughout).
 	// flow-root sections keep each part's own margins inside its height.
 	const sBox = place(div(STACKED_AREA_PAD));
@@ -331,9 +333,9 @@ export function createQuestionProbe(parts: QuestionParts, host: HTMLElement = pa
 		// Confidence scrolls with the options in both arrangements (owner):
 		// in the answer column's scroller, whose padding supplies its sides.
 		if (options) pad!.append(options);
-		if (confidence) {
+		if (confidence && pad) {
 			confidence.className = CONFIDENCE_ROW_PAD;
-			pad!.append(confidence);
+			pad.append(confidence);
 		}
 	};
 	arrange("stacked");

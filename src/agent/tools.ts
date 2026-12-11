@@ -25,6 +25,7 @@ import { findTool } from "./tools/find.ts";
 import { grepTool } from "./tools/grep.ts";
 import { createShowImageTool } from "./tools/show-image.ts";
 import { healToolRecord } from "./tools/heal.ts";
+import { scoreTool } from "./tools/score.ts";
 import type { GraphStore } from "../core/ports.ts";
 
 export { jobTools };
@@ -187,7 +188,7 @@ function explainDescription(name: "explain" | "recall", nodeId: boolean): string
 		"correctAnswer is the FULL correct answer in your own words, reasoning included, COMMITTED before he ever " +
 		"sees the question. When his answer returns, grade it strictly against the commitment — never revise it " +
 		"after seeing his words. He sees the committed answer on submit. " +
-		"When his answer returns, your reply opens with the score line `**Punteggio: N/100** — <one short reason>` (N an integer 1–100, banded per the question-tools instructions). " +
+		"When his answer returns, call `score` first (1–100 with a one-line reason), then give your feedback. " +
 		(nodeId
 			? "Set `nodeId` (required) to the plan node this question is about — validated at call time against the session's plan map. "
 			: "")
@@ -312,8 +313,8 @@ export function createProberTools(
 	// Mixed mechanics: both probe-phase quizzing tools at once.
 	const quizzing: Record<string, AgentTool<any>> =
 		mechanics === "mixed"
-			? { probe: probeQuizTool, recall: probeExplainTool }
-			: mechanics === "free" ? { recall: probeExplainTool } : { probe: probeQuizTool };
+			? { probe: probeQuizTool, recall: probeExplainTool, score: scoreTool }
+			: mechanics === "free" ? { recall: probeExplainTool, score: scoreTool } : { probe: probeQuizTool };
 	// healToolRecord (owner, 2026-10-09 — the whitehead generalization):
 	// the standard argument heal over the WHOLE registry — every tool,
 	// not just the one the latest wobble incident landed on.
@@ -452,8 +453,8 @@ export function createTeacherTools(
 	// Mixed mechanics: both teach-phase quizzing tools at once.
 	const quizzing: Record<string, AgentTool<any>> =
 		mechanics === "mixed"
-			? { quiz: teachQuizToolFor(ctx), explain: teachExplainToolFor(ctx) }
-			: mechanics === "free" ? { explain: teachExplainToolFor(ctx) } : { quiz: teachQuizToolFor(ctx) };
+			? { quiz: teachQuizToolFor(ctx), explain: teachExplainToolFor(ctx), score: scoreTool }
+			: mechanics === "free" ? { explain: teachExplainToolFor(ctx), score: scoreTool } : { quiz: teachQuizToolFor(ctx) };
 	// healToolRecord — same standard as the prober's registry (above).
 	return healToolRecord(
 		filterEnabledTools(

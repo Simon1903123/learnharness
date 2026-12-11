@@ -369,5 +369,9 @@ export interface ArtifactPartProps {
 		 *  the modelSolution committed at POSE time, folded onto the part by
 		 *  projectView — the reveal is never re-authored. */
 		reveal?: unknown;
+		/** The score join (Simone's fork): on score and conclude parts, the
+		 *  stated confidence on the scored answer and the session's running
+		 *  average — see core/scores.ts. */
+		scoreContext?: unknown;
 	};
 }

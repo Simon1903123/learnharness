@@ -2,6 +2,7 @@
 
 import { ToolContentResponse } from "@/components/ai-elements/message";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ScoreBadgeRow, concludeScore } from "@/components/score-card";
 import type { ArtifactPartProps } from "@/src/core";
 
 /**
@@ -106,6 +107,7 @@ export function ConcludeCard({ part }: ArtifactPartProps) {
 	const verdict = typeof input.verdict === "string" ? input.verdict : "";
 	const reveal =
 		typeof part.reveal === "string" ? part.reveal : typeof input.solutionReveal === "string" ? input.solutionReveal : "";
+	const scored = concludeScore(part);
 
 	// The dismissal synthesis: no verdict, no reveal — one muted line (the
 	// learner clicked; the record needs only the fact).
@@ -128,6 +130,11 @@ export function ConcludeCard({ part }: ArtifactPartProps) {
 					<StatusBadge text={OUTCOME_LABEL[outcome] ?? ""} color={OUTCOME_COLOR[outcome]} />
 				)}
 			</div>
+			{scored && (
+				<div className="mb-1">
+					<ScoreBadgeRow score={scored.score} context={scored.context} label="Punteggio" />
+				</div>
+			)}
 			{/* The verdict — plain prose under the heading, no 'Verdict:' label
 			    (owner round 3): the same quiet 50% register as quiz explanations. */}
 			{verdict.length > 0 && (

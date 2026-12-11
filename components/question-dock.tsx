@@ -483,6 +483,8 @@ function QuestionDockForm({
 	// deliberate (the same number, the same meaning). The dock unmounts
 	// between questions, so each question starts fresh at 50.
 	const [confIdx, setConfIdx] = useState<number>(initialDraft?.confidenceIndex ?? DEFAULT_CONFIDENCE_INDEX);
+	// Simone's fork: open answers (explain / recall) carry the slider too.
+	const hasConfidence = kind === "quiz" || kind === "explain";
 	const selectMode: SelectMode = qd.mode === "multi-select" ? "multi-select" : "single-select";
 
 	// The PRIMARY dictation input (owner, STT round 1): while a question
@@ -532,7 +534,7 @@ function QuestionDockForm({
 			return { question: qd, draft: { dontKnow: sel.dontKnow,
 				values: [...sel.selected].flatMap(index => qd.options[index] ? [qd.options[index]!.value] : []),
 				otherSelected: sel.otherSelected, other, text: answerTextRef.current, thinking: thinkingTextRef.current,
-				...(kind === "quiz" ? { confidence: CONFIDENCE_STOPS[confIdx] } : {}) } };
+				...(hasConfidence ? { confidence: CONFIDENCE_STOPS[confIdx] } : {}) } };
 		};
 		viewReader.current = read;
 		return () => { if (viewReader.current === read) viewReader.current = null; };
@@ -568,7 +570,7 @@ function QuestionDockForm({
 			thinking: qd.mode !== "text" ? thinkingTextRef.current.trim() || undefined : undefined,
 			// Always sent on quiz answers (owner: 50 must mean 50, never
 			// "untouched"); buildAnswer drops it on "I don't know".
-			confidence: kind === "quiz" ? CONFIDENCE_STOPS[confIdx] : undefined,
+			confidence: hasConfidence ? CONFIDENCE_STOPS[confIdx] : undefined,
 		};
 		// Snapshot before optimistic submission unmounts the form. Ref values
 		// include the dictation finals that just landed, unlike stale closures.
@@ -742,7 +744,7 @@ function QuestionDockForm({
 				// SAME pattern as ↑/↓ over the rows — works wherever focus
 				// sits, no click-in, no focus ring. Dead on "I don't know"
 				// (the slider grays out and nothing is sent).
-				if (kind !== "quiz" || sel.dontKnow) return;
+				if (!hasConfidence || sel.dontKnow) return;
 				e.preventDefault();
 				setConfIdx((i) =>
 					Math.min(
@@ -855,10 +857,10 @@ function QuestionDockForm({
 		layout): right under the options, scrolling with them and sharing
 		their padding — in the stacked question area, or in the answer
 		column's scroller (owner: the same in both arrangements). */
-	const confidenceRow = kind === "quiz" ? (
+	const confidenceRow = hasConfidence ? (
 			<div ref={confidenceRef} data-question-confidence="" className={CONFIDENCE_ROW_PAD}>
-				<ConfidenceControl label="Confidence" ariaLabel="Confidence — the probability your selected answer is correct"
-					title="The probability your selected answer is correct — 50% is a coin flip. Adjust with ←/→."
+				<ConfidenceControl label="Confidence" ariaLabel={kind === "explain" ? "Confidence — the probability your written answer is right" : "Confidence — the probability your selected answer is correct"}
+					title={kind === "explain" ? "How sure you are that your written answer is right — 50% is a coin flip. Adjust with ←/→ outside the answer field." : "The probability your selected answer is correct — 50% is a coin flip. Adjust with ←/→."}
 					value={CONFIDENCE_STOPS[confIdx]!} disabled={sel.dontKnow}
 					onChange={value => setConfIdx(CONFIDENCE_STOPS.indexOf(value))} />
 			</div>

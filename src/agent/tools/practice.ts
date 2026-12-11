@@ -147,8 +147,16 @@ export const concludeInputObject = Type.Object({
 		{ description: "REQUIRED — the outcome: solved, solvedWithHints, movedOn, or surrendered — bare words, no quotes (dismissed is synthesized, never yours)." },
 	),
 	verdict: Type.String({
-		description: "REQUIRED — the plain-language verdict, opening with the problem score: `Punteggio: N/100 — ` (N an integer 1–100, per the doctrine's bands), then what was credited, where it broke. On a wrong answer: localize the break, do NOT give the correction.",
+		description: "REQUIRED — the plain-language verdict: what was credited, where it broke. On a wrong answer: localize the break, do NOT give the correction.",
 	}),
+	score: Type.Optional(
+		Type.Integer({
+			minimum: 1,
+			maximum: 100,
+			description:
+				"REQUIRED on every conclude you write — the 1–100 score of the learner's own work on this problem, per the doctrine's bands (counting the help it took). The learner sees it as a badge with the session average. Bare integer.",
+		}),
+	),
 	rung: Type.Union(
 		[Type.Literal("R0"), Type.Literal("R1"), Type.Literal("R2"), Type.Literal("R3"), Type.Literal("R4"), Type.Literal("R5"), Type.Null()],
 		{ description: "REQUIRED — the hint-ladder rung the problem needed: R0 through R5, or null = no hint was given (bare, no quotes)." },

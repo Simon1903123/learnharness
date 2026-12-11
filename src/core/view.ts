@@ -34,6 +34,7 @@
 
 import type { AssistantMessage, ImageContent, ToolResultMessage } from "@earendil-works/pi-ai";
 import type { LhMarkerMessage, LhMessage } from "./native-messages.ts";
+import { SCORE_TOOL, scoreContextFor } from "./scores.ts";
 import { modelSolutionForConclude, PRACTICE_CONCLUDE_TOOL, problemInputForConclude, SEND_TO_USER_TOOL, sendToUserText, pluginQuestionResultMatches } from "./native-messages.ts";
 import { readPluginQuestionMessageAnnotation, readPluginQuestionCancellation, type PluginQuestionAnnotationRead } from "./plugin-questions.ts";
 import { pluginProblemForCall, type PluginProblemSnapshot } from "./plugin-problems.ts";
@@ -289,6 +290,12 @@ export function projectView(messages: readonly LhMessage[], live?: LiveTurnState
 					if (block.name === PRACTICE_CONCLUDE_TOOL) {
 						part.reveal = modelSolutionForConclude(messages, block.id);
 						part.problemInput = problemInputForConclude(messages, block.id);
+					}
+					// The score join (Simone's fork): badge context for the
+					// lesson score card and the practice conclusion.
+					if (block.name === SCORE_TOOL || block.name === PRACTICE_CONCLUDE_TOOL) {
+						const context = scoreContextFor(messages, block.id);
+						if (context) part.scoreContext = context;
 					}
 					rest.push(part);
 				}
