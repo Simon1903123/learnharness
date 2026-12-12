@@ -180,11 +180,22 @@ describe("open answers record a stated confidence", () => {
 });
 
 describe("the home's exam mode", () => {
-	it("titles the practice session as an exam simulation, once", async () => {
+	it("titles the practice session as an exam simulation with the counts, once", async () => {
 		const { examTitle } = await import("../components/home.tsx");
-		assert.equal(examTitle("chapters 1-3"), "Exam simulation: chapters 1-3");
-		assert.equal(examTitle("  Exam simulation: ch 2 "), "Exam simulation: ch 2");
+		assert.equal(examTitle("chapters 1-3"), "Exam simulation (10 closed + 5 open): chapters 1-3");
+		assert.equal(examTitle("chapters 1-3", 5, 5), "Exam simulation (5 closed + 5 open): chapters 1-3");
+		assert.equal(examTitle("  Exam simulation: ch 2 ", 3, 3), "Exam simulation: ch 2");
 		assert.equal(examTitle("exam simulation on TLS"), "exam simulation on TLS");
+	});
+
+	it("keeps the counts within 0–40 each and 1–40 together", async () => {
+		const { clampExamCount } = await import("../components/home.tsx");
+		assert.equal(clampExamCount("12", 5), 12);
+		assert.equal(clampExamCount("-3", 5), 0);
+		assert.equal(clampExamCount("99", 5), 35, "the sheet holds 40");
+		assert.equal(clampExamCount("0", 0), 1, "never an empty exam");
+		assert.equal(clampExamCount("", 4), 0);
+		assert.equal(clampExamCount("7.8", 0), 7);
 	});
 
 	it("the practice prompt carries the exam section after the doctrine", async () => {
@@ -193,9 +204,11 @@ describe("the home's exam mode", () => {
 		assert.ok(paths.indexOf("practice/20-exam-simulation.md") > paths.indexOf("practice/10-doctrine.md"));
 		const { readFileSync } = await import("node:fs");
 		const text = readFileSync(new URL("../src/agent/prompts/practice/20-exam-simulation.md", import.meta.url), "utf8");
-		assert.match(text, /Exam simulation/);
+		assert.match(text, /Exam simulation \(10 closed \+ 5 open\)/);
 		assert.match(text, /Everything in the simulation is in English/);
-		assert.match(text, /No hints/);
+		assert.match(text, /the professor's traps/);
+		assert.match(text, /Several right answers, never announced/);
+		assert.match(text, /`exam_sheet`/);
 		assert.match(text, /score × 30 \/ 100/);
 	});
 });

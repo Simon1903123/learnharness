@@ -1,0 +1,11 @@
+{
+  "apiVersion": 1,
+  "id": "exam-sheet",
+  "name": "Exam sheet",
+  "version": "0.1.0",
+  "minAppVersion": "0.8.0",
+  "description": "Mock exams in one sheet: closed questions with checkboxes (never saying how many are right) and open questions, answered in one go and submitted once. Closed questions are graded instantly; the practice agent grades the open ones.",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}

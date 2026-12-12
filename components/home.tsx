@@ -22,10 +22,25 @@ import { SessionStarter } from "@/components/start-session";
 import type { TurnUsage } from "@/src/core";
 
 /** Simone's fork: the exam-simulation opening. The prefix is what the
- *  practice prompt's exam section recognizes; a typed prefix is kept. */
-export function examTitle(topic: string): string {
+ *  practice prompt's exam section recognizes; the counts tell the agent how
+ *  many closed and open questions to put on the sheet. A typed prefix is kept. */
+export function examTitle(topic: string, closed = EXAM_DEFAULT_CLOSED, open = EXAM_DEFAULT_OPEN): string {
 	const t = topic.trim();
-	return /^exam simulation/i.test(t) ? t : `Exam simulation: ${t}`;
+	if (/^exam simulation/i.test(t)) return t;
+	return `Exam simulation (${closed} closed + ${open} open): ${t}`;
+}
+
+export const EXAM_DEFAULT_CLOSED = 10;
+export const EXAM_DEFAULT_OPEN = 5;
+/** The exam sheet holds at most 40 questions (plugins/exam-sheet). */
+export const EXAM_MAX_QUESTIONS = 40;
+
+/** Clamp one count so the two stay within 0–40 each and 1–40 together. */
+export function clampExamCount(raw: string, other: number): number {
+	const n = Math.floor(Number(raw));
+	const value = Number.isFinite(n) ? Math.max(0, Math.min(EXAM_MAX_QUESTIONS, n)) : 0;
+	const capped = Math.min(value, EXAM_MAX_QUESTIONS - other);
+	return other === 0 ? Math.max(1, capped) : capped;
 }
 
 /**
@@ -111,6 +126,8 @@ export function Home({
 	// Simone's fork: "exam" starts a practice session titled as an exam
 	// simulation — the practice prompt's exam section takes it from there.
 	const [mode, setMode] = useState<"teach" | "practice" | "exam">("teach");
+	const [examClosed, setExamClosed] = useState(EXAM_DEFAULT_CLOSED);
+	const [examOpen, setExamOpen] = useState(EXAM_DEFAULT_OPEN);
 	const [practiceProps, setPracticeProps] = useState<{ id: string; name: string; statement: string }[]>([]);
 	const [chainSelectOpen, setChainSelectOpen] = useState(false);
 	// The chain table is CONTROLLED off this id set (the lifted pick).
@@ -164,7 +181,7 @@ export function Home({
 			// before the learner's first user message, propositions + the
 			// chains among them); the prompt stays the learner's own words.
 			const target = await starterRef.current.start({
-				title: mode === "exam" ? examTitle(t) : t,
+				title: mode === "exam" ? examTitle(t, examClosed, examOpen) : t,
 				...(mode === "practice" || mode === "exam" ? { kind: "practice" } : {}),
 				...(practiceProps.length > 0 ? { graphContext: { propositions: practiceProps } } : {}),
 			}, fetch, JSON.stringify(catalog?.slots.strong));
@@ -330,6 +347,37 @@ export function Home({
 										{m === "teach" ? "Teach" : m === "practice" ? "Practice" : "Exam"}
 									</button>
 								))}
+								{mode === "exam" && (
+									<div className="ml-1 flex items-center gap-1 text-[11px] text-muted-foreground" data-testid="home-exam-counts">
+										<label className="flex items-center gap-1">
+											<input
+												type="number"
+												min={0}
+												max={EXAM_MAX_QUESTIONS}
+												value={examClosed}
+												onChange={(e) => setExamClosed(clampExamCount(e.target.value, examOpen))}
+												aria-label="Closed questions"
+												data-testid="home-exam-closed"
+												className="w-10 rounded-sm border border-border/60 bg-background px-1 py-0 text-center text-foreground"
+											/>
+											closed
+										</label>
+										<span>+</span>
+										<label className="flex items-center gap-1">
+											<input
+												type="number"
+												min={0}
+												max={EXAM_MAX_QUESTIONS}
+												value={examOpen}
+												onChange={(e) => setExamOpen(clampExamCount(e.target.value, examClosed))}
+												aria-label="Open questions"
+												data-testid="home-exam-open"
+												className="w-10 rounded-sm border border-border/60 bg-background px-1 py-0 text-center text-foreground"
+											/>
+											open
+										</label>
+									</div>
+								)}
 							</div>
 						}
 					/>
