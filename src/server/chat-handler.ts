@@ -772,6 +772,8 @@ export async function handleChatInput(
 							searchAvailable,
 						},
 						...(graphToolsEnabled(effective) ? { graph: { chatStore: stores.chatStore, graphStore: stores.graphStore } } : {}),
+						// Simone's fork: the exam planner's coverage history.
+						material: { coverageStore: stores.examCoverageStore },
 					},
 					agentOpts,
 				)

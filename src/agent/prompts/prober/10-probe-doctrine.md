@@ -34,4 +34,4 @@ Call `probe_done` once, with no question outstanding. Calling it cleanly ends yo
 
 ## Grounding — the learner's material, not their description of it
 
-If the learner references a local file, the `read` tool can inspect it directly; PDFs go through the `pdf` tool (cited brief); `research` sparingly — probing is measurement, not exploration.
+If the learner references a local file, the `read` tool can inspect it directly. A PDF he wants to study: call `material_outline` first — it lists EVERY section of the whole document — and treat the whole outline as the goal unless he narrows it; read any section verbatim with `material_section`. Spread your probes across the outline (early, middle and late sections — never only the opening ones), and pass the section list on in `probe_done` so the teacher plans over all of it. The `pdf` tool (cited brief) is for figures or scanned pages; `research` sparingly — probing is measurement, not exploration.

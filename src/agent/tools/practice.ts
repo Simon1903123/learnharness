@@ -30,6 +30,7 @@ import { activeProblemOf } from "../../core/native-messages.ts";
 import type { LhMessage } from "../../core/native-messages.ts";
 import { concludeResult, invalidInputResult, problemResult } from "../tool-execute.ts";
 import { healEncodedArguments, healToolRecord } from "./heal.ts";
+import { materialPracticeTools, type MaterialToolContext } from "./material.ts";
 
 
 /** The record-reading context the gates need (the plan-tools idiom). */
@@ -47,6 +48,8 @@ export interface PracticeToolContext {
 	 *  Each absent context (tests) = absent from the registry. */
 	graph?: GraphToolContext;
 	jobs?: JobToolContext;
+	/** Simone's fork: the material tools' context (coverage history). */
+	material?: MaterialToolContext;
 }
 
 /** TURN-SCOPED GATE STATE (the BKT incident, 2026-10-05): the gates used
@@ -222,6 +225,8 @@ export function practiceTools(ctx: PracticeToolContext, gate: PracticeGate = cre
 		ls: lsTool,
 		find: findTool,
 		grep: grepTool,
+		// Simone's fork: whole-PDF reading and the coverage exam planner.
+		...materialPracticeTools(ctx.material ?? {}),
 		...(jobs?.research ? { research: jobs.research } : {}),
 		...(jobs ? { pdf: jobs.pdf! } : {}),
 		...(ctx.graph ? proberGraphTools(ctx.graph) : {}),

@@ -117,6 +117,10 @@ export const GRAPH_FORMAT_FILE = path.join(/* turbopackIgnore: true */ PATHS.gra
  */
 export const SETTINGS_FILE = path.join(/* turbopackIgnore: true */ DATA_ROOT, "settings.json");
 
+/** Simone's fork: which sections of each studied PDF the exams already
+ *  asked, and the scores they got (core/exam-coverage.ts). */
+export const EXAM_COVERAGE_FILE = path.join(/* turbopackIgnore: true */ DATA_ROOT, "exam-coverage.json");
+
 /**
  * User prompt-override files (settings-storage wave, 2026-09-19): the
  * per-segment system-prompt overrides mirroring the SOURCE layout

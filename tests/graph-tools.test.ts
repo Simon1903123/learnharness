@@ -97,6 +97,8 @@ describe("prober graph tools — registration", () => {
 			"list_propositions",
 			"list_sessions",
 			"ls",
+			"material_outline",
+			"material_section",
 			"pdf",
 			"probe",
 			"probe_done",

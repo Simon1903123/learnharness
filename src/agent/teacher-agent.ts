@@ -69,6 +69,7 @@ export type AgentKind = "prober" | "teacher" | "practice";
 export const CONVERSATION_TOOL_NAMES = Object.freeze([
 	...QUESTION_TOOLS, ...TOGGLEABLE_TOOLS, "probe_done", "read", "ls", "find", "grep",
 	"plan_init", "list_sessions", "list_propositions", "problem", "conclude", sendToUserTool.name,
+	"material_outline", "material_section", "exam_plan", "exam_record_scores",
 ] as const);
 
 // P2 (2026-09-19): segment discovery + override resolution live in ONE

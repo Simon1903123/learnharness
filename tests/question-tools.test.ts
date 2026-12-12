@@ -203,7 +203,7 @@ describe("the prober's quiz: no nodeId field at all", () => {
 		// Fix wave (2026-09-20): the owner ruling adds research + pdf dispatch
 		// to the probe phase's registry (demo/visual stay teach-only).
 		assert.deepEqual(Object.keys(tools).sort(), [
-			"ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "research",
+			"ask_user_question", "find", "grep", "ls", "material_outline", "material_section", "pdf", "probe", "probe_done", "read", "research",
 		]);
 		const probe = tools.probe as AgentTool<any>;
 		assert.equal(Value.Check(probe.parameters, { ...validQuiz, nodeId: "anything" }), true, "no session check to fail");
@@ -274,32 +274,32 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 		const chatId = newChat("Prober: toggles");
 		const ctx = { chatId, chatStore, deliver: () => {}, jobStore, spawn: () => {} };
 		assert.deepEqual(Object.keys(createProberTools(ctx)).sort(), [
-			"ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "research",
+			"ask_user_question", "find", "grep", "ls", "material_outline", "material_section", "pdf", "probe", "probe_done", "read", "research",
 		]);
 
 		const noAsk = createProberTools(ctx, { ask_user_question: false });
-		assert.deepEqual(Object.keys(noAsk).sort(), ["find", "grep", "ls", "pdf", "probe", "probe_done", "read", "research"]);
+		assert.deepEqual(Object.keys(noAsk).sort(), ["find", "grep", "ls", "material_outline", "material_section", "pdf", "probe", "probe_done", "read", "research"]);
 
 		// Quizzing is mechanics-managed now (owner 2026-09-27): quiz/explain
 		// NEVER pass through the generic filter — hand-written quiz:false is a
 		// no-op (the wedge danger stands: a quiz-less prober collapses its
 		// assessment flow). probe_done is never droppable — it ends the phase.
 		const noQuiz = createProberTools(ctx, { quiz: false });
-		assert.deepEqual(Object.keys(noQuiz).sort(), ["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "research"]);
+		assert.deepEqual(Object.keys(noQuiz).sort(), ["ask_user_question", "find", "grep", "ls", "material_outline", "material_section", "pdf", "probe", "probe_done", "read", "research"]);
 		// The mechanic switch (owner 2026-09-27): tools.explain === true arms
 		// free-recall — explain in, quiz out, exactly one quizzing tool.
 		const free = createProberTools(ctx, { explain: true });
 		// Simone's fork: open-answer mechanics also arm the score tool.
-		assert.deepEqual(Object.keys(free).sort(), ["ask_user_question", "find", "grep", "ls", "pdf", "probe_done", "read", "recall", "research", "score"]);
+		assert.deepEqual(Object.keys(free).sort(), ["ask_user_question", "find", "grep", "ls", "material_outline", "material_section", "pdf", "probe_done", "read", "recall", "research", "score"]);
 		assert.ok(createProberTools(ctx, { probe_done: false }).probe_done, "probe_done always-on");
 		// Mixed mechanics: tools.mixed === true arms BOTH probe-phase quizzing
 		// tools, and wins over explain.
-		const mixedSet = ["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "recall", "research", "score"];
+		const mixedSet = ["ask_user_question", "find", "grep", "ls", "material_outline", "material_section", "pdf", "probe", "probe_done", "read", "recall", "research", "score"];
 		assert.deepEqual(Object.keys(createProberTools(ctx, { mixed: true })).sort(), mixedSet);
 		assert.deepEqual(Object.keys(createProberTools(ctx, { mixed: true, explain: true })).sort(), mixedSet);
 		assert.deepEqual(
 			Object.keys(createProberTools(ctx, { mixed: false })).sort(),
-			["ask_user_question", "find", "grep", "ls", "pdf", "probe", "probe_done", "read", "research"],
+			["ask_user_question", "find", "grep", "ls", "material_outline", "material_section", "pdf", "probe", "probe_done", "read", "research"],
 			"mixed:false is never a tool filter — it just means not mixed",
 		);
 	});
@@ -313,10 +313,10 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 			spawn: () => {},
 		};
 		const full = Object.keys(createTeacherTools(ctx)).sort();
-		assert.deepEqual(full, ["ask_user_question", "demo", "find", "grep", "ls", "pdf", "plan_init", "quiz", "read", "research", "show_image", "visual"]);
+		assert.deepEqual(full, ["ask_user_question", "demo", "find", "grep", "ls", "material_outline", "material_section", "pdf", "plan_init", "quiz", "read", "research", "show_image", "visual"]);
 
 		const noResearch = Object.keys(createTeacherTools(ctx, { research: false })).sort();
-		assert.deepEqual(noResearch, ["ask_user_question", "demo", "find", "grep", "ls", "pdf", "plan_init", "quiz", "read", "show_image", "visual"]);
+		assert.deepEqual(noResearch, ["ask_user_question", "demo", "find", "grep", "ls", "material_outline", "material_section", "pdf", "plan_init", "quiz", "read", "show_image", "visual"]);
 
 		// absent = enabled: an empty record and undefined behave identically
 		assert.deepEqual(
@@ -327,7 +327,7 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 
 		// The mechanic switch (owner 2026-09-27): free-recall swaps the teach
 		// quiz for the teach explain — one quizzing tool, whichever is armed.
-		const freeFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "read", "research", "score", "show_image", "visual"];
+		const freeFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "material_outline", "material_section", "pdf", "plan_init", "read", "research", "score", "show_image", "visual"];
 		assert.deepEqual(Object.keys(createTeacherTools(ctx, { explain: true })).sort(), freeFull);
 		assert.deepEqual(
 			Object.keys(createTeacherTools(ctx, { explain: true, research: false })).sort(),
@@ -336,7 +336,7 @@ describe("tool toggles (core/pending.ts + factories)", () => {
 		);
 
 		// Mixed mechanics: both teach quizzing tools at once.
-		const mixedFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "pdf", "plan_init", "quiz", "read", "research", "score", "show_image", "visual"];
+		const mixedFull = ["ask_user_question", "demo", "explain", "find", "grep", "ls", "material_outline", "material_section", "pdf", "plan_init", "quiz", "read", "research", "score", "show_image", "visual"];
 		assert.deepEqual(Object.keys(createTeacherTools(ctx, { mixed: true })).sort(), mixedFull);
 		assert.deepEqual(Object.keys(createTeacherTools(ctx, { mixed: true, explain: false })).sort(), mixedFull);
 	});

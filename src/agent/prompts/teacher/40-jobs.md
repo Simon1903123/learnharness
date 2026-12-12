@@ -13,4 +13,4 @@ Dispatch as many as you genuinely need — parallel when the questions are indep
 
 ## Learner source files
 
-His files: find/ls/grep/read, home-anchored — the file doctrine. One addition is yours alone: for **PDFs**, dispatch a `pdf` job instead of `read` — a background reader (triage, targeted extraction, visual page reading) returns a **brief with page citations** as a new message, the same fire-and-forget discipline as research. Give it the path plus the specific question you need answered.
+His files: find/ls/grep/read, home-anchored — the file doctrine. For **PDFs he gives you to study**, use `material_outline` (every section) and `material_section` (the verbatim text of one section) — see "His study material" in the plan; never build a lesson on a brief alone. The `pdf` job remains for what text cannot carry — figures, diagrams, equations, scanned pages — or one targeted question: a background reader returns a **brief with page citations** as a new message, the same fire-and-forget discipline as research. Give it the path plus the specific question you need answered.
