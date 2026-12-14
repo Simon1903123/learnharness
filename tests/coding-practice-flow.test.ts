@@ -31,6 +31,9 @@ const { activeProblemOf, modelSolutionForConclude, newUserMessage } = await impo
 const { readPluginProblemSnapshot, readPluginProblemSubmission } = await import("../src/core/plugin-problems.ts");
 const host = await getPluginHost(); await host.setCommunityEnabled(true);
 await host.setEnabled(pluginId, true);
+// Simone's fork: the Fast test Core plugin is on by default; keep this fixture
+// the only practice problem type (a missing Core build has nothing to turn off).
+await host.setEnabled("fast-test", false).catch(() => {});
 // This test crosses the real dynamic plugin boundary. Use the consumer's SDK
 // context type rather than equating two installations of TypeBox's generic types.
 const ctx = await host.call(pluginId, "context") as Parameters<typeof activate>[0];

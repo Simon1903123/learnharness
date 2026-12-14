@@ -83,6 +83,9 @@ export function PluginProblemDockContent(props: PluginProblemDockProps & { regis
     // The shared runner sets props.preparing before asynchronous capture resumes.
     if (latch.current || before.preparing || !valid()) return;
     latch.current = true; setSubmitting(true);
+    // Simone's fork: the renderer's optional last word (e.g. unanswered questions).
+    try { if (!(await handle!.confirm()) || !valid()) { latch.current = false; setSubmitting(false); return; } }
+    catch { latch.current = false; setSubmitting(false); return; }
     let captured = "", revision = 0;
     const capture = (): Extract<ChatInput, { type: "plugin-problem-submission" }> => {
       const now = current.current;
@@ -120,7 +123,8 @@ export function PluginProblemDockContent(props: PluginProblemDockProps & { regis
   return <div ref={root} data-testid="plugin-problem-dock">
     <PracticeDock problemCallId={occurrence.toolCallId} input={snapshot.input} expanded={expanded} onExpand={props.onExpand}
       onSubmit={() => {}} preparing={props.preparing || submitting || !ready} compactionRunning={props.compactionRunning} onEscape={props.onEscape}
-      customInput={{ thinking: draft.thinking, onThinkingChange(value) { draft.thinking = value; thinkingRevision.current++; render(); }, ready: canSubmit,
+      customInput={{ submitLabel: registration?.renderer.dock?.submitLabel, showThinking: registration?.renderer.dock?.thinking, enterSubmits: registration?.renderer.dock?.enterSubmits,
+        thinking: draft.thinking, onThinkingChange(value) { draft.thinking = value; thinkingRevision.current++; render(); }, ready: canSubmit,
         editor: <div className="px-4 py-2">
           {reconciliation === "syncing" && <p role="status" className="text-sm text-muted-foreground">Preparing problem…</p>}
           {unavailable && <p role="status" className="text-sm text-muted-foreground">Problem unavailable</p>}

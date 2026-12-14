@@ -213,6 +213,29 @@ describe("the home's exam mode", () => {
 	});
 });
 
+describe("the home's Fast Test mode, next to Exam", () => {
+	it("titles the practice session as a fast test, once", async () => {
+		const { fastTestTitle } = await import("../components/home.tsx");
+		assert.equal(fastTestTitle("chapters 1-3"), "Fast test: chapters 1-3");
+		assert.equal(fastTestTitle("  Fast test: ch 2 "), "Fast test: ch 2");
+		assert.equal(fastTestTitle("fast test on TLS"), "fast test on TLS");
+	});
+
+	it("the exam simulation steps aside for a fast test", async () => {
+		const { readFileSync } = await import("node:fs");
+		const text = readFileSync(new URL("../src/agent/prompts/practice/20-exam-simulation.md", import.meta.url), "utf8");
+		assert.match(text, /A fast test is not an exam simulation/);
+	});
+
+	it("the Fast test core plugin ships next to Exam sheet and is on by default", async () => {
+		const { readFileSync } = await import("node:fs");
+		const catalog = JSON.parse(readFileSync(new URL("../core-plugins.json", import.meta.url), "utf8"));
+		assert.ok(catalog.includes("fast-test") && catalog.includes("exam-sheet"));
+		const { CORE_ENABLED_BY_DEFAULT } = await import("../src/server/plugin-host.ts");
+		assert.ok(CORE_ENABLED_BY_DEFAULT.has("fast-test"));
+	});
+});
+
 describe("the built-in submission path accepts confidence on open answers", () => {
 	it("explain keeps it, ask still refuses it", async () => {
 		const { validatePluginBuiltinSubmissionAnswer } = await import("../src/core/plugin-submissions.ts");

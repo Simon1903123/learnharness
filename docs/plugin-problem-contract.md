@@ -187,6 +187,17 @@ replacement, StrictMode replay and unmount remove all three generation-owned slo
 Failure/missing renderers use readable saved-value/observation fallback; they do
 not erase history or invent success/correctness badges.
 
+### Dock presentation and a last confirmation (Simone's fork)
+
+A renderer may set optional `dock: { submitLabel?, thinking?, enterSubmits? }`.
+`submitLabel` replaces the button text "Submit" (nonblank, at most 40 characters).
+`thinking: false` hides **Your thinking**; submissions then carry empty thinking.
+`enterSubmits: false` stops plain Enter outside the editor from submitting; the button
+and Ctrl/Cmd+Enter still submit. The editor handle may add `confirmSubmit()`, returning
+or resolving `true` to go on or `false` to keep the learner in the editor. It runs after
+the host's own readiness checks and before capture. A throw fails the editor and refuses.
+The Fast test Core plugin uses all three.
+
 ## Images and submission interceptors
 
 Plugin practice submissions participate in the existing preparation pipeline:

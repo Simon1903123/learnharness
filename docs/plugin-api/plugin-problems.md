@@ -5,6 +5,7 @@
 [API index](README.md) · [Practice problem lifecycle](../plugin-problem-contract.md)
 
 - [NativePluginProblemDefinition](#nativepluginproblemdefinition)
+- [PluginProblemDockPresentation](#pluginproblemdockpresentation)
 - [PluginProblemEditorHandle](#pluginproblemeditorhandle)
 - [PluginProblemEditorProps](#pluginproblemeditorprops)
 - [PluginProblemInput](#pluginprobleminput)
@@ -77,6 +78,50 @@ processSubmission?: (context: PluginProblemProcessingContext<any, any>) => JsonV
 
 **Returns:** `JsonValue \| Promise<JsonValue>`.
 
+## PluginProblemDockPresentation
+
+Public SDK type, exported as `PluginProblemDockPresentation`. Import with `import type`; the SDK has no runtime exports.
+
+Optional native practice-dock presentation for one problem type.
+
+```ts
+export interface PluginProblemDockPresentation {
+    submitLabel?: string;
+    thinking?: boolean;
+    enterSubmits?: boolean;
+}
+```
+
+**Member index** (including nested object members; inherited members are defined in the linked base types):
+
+- [submitLabel](#pluginproblemdockpresentation-submitlabel)
+- [thinking](#pluginproblemdockpresentation-thinking)
+- [enterSubmits](#pluginproblemdockpresentation-entersubmits)
+
+### PluginProblemDockPresentation submitLabel
+
+Submit button text; default "Submit".
+
+```ts
+submitLabel?: string;
+```
+
+### PluginProblemDockPresentation thinking
+
+false hides the host "Your thinking" field; submissions then carry empty thinking.
+
+```ts
+thinking?: boolean;
+```
+
+### PluginProblemDockPresentation enterSubmits
+
+false stops plain Enter outside the editor from submitting. The button and Ctrl/Cmd+Enter still submit.
+
+```ts
+enterSubmits?: boolean;
+```
+
 ## PluginProblemEditorHandle
 
 Public SDK type, exported as `PluginProblemEditorHandle`. Import with `import type`; the SDK has no runtime exports.
@@ -90,6 +135,7 @@ export interface PluginProblemEditorHandle {
     focus(): void;
     handleKeyDown?(key: PluginQuestionEditorKey): "handled" | "pass";
     appendTranscript?(text: string): void | Promise<void>;
+    confirmSubmit?(): boolean | Promise<boolean>;
     dispose(): void;
 }
 ```
@@ -102,6 +148,7 @@ export interface PluginProblemEditorHandle {
 - [focus](#pluginproblemeditorhandle-focus)
 - [handleKeyDown](#pluginproblemeditorhandle-handlekeydown)
 - [appendTranscript](#pluginproblemeditorhandle-appendtranscript)
+- [confirmSubmit](#pluginproblemeditorhandle-confirmsubmit)
 - [dispose](#pluginproblemeditorhandle-dispose)
 
 ### PluginProblemEditorHandle update
@@ -150,6 +197,17 @@ appendTranscript?(text: string): void | Promise<void>;
 | `text` | `string` |
 
 **Returns:** `void \| Promise<void>`.
+
+### PluginProblemEditorHandle confirmSubmit
+
+Optional last word before a submission is captured: resolve false to keep
+the learner in the editor (e.g. after a plugin-owned "are you sure?").
+
+```ts
+confirmSubmit?(): boolean | Promise<boolean>;
+```
+
+**Returns:** `boolean \| Promise<boolean>`.
 
 ### PluginProblemEditorHandle dispose
 
@@ -366,6 +424,7 @@ Public SDK type, exported as `PluginProblemRenderer`. Import with `import type`;
 export interface PluginProblemRenderer<Q = JsonValue, S = JsonValue> {
     id: string;
     supportedContractVersions: number[];
+    dock?: PluginProblemDockPresentation;
     mountSubmissionEditor(container: HTMLElement, context: PluginProblemEditorProps<Q>): PluginProblemEditorHandle | Promise<PluginProblemEditorHandle>;
     mountSubmitted?(container: HTMLElement, context: PluginProblemMountContext<Q> & {
         readonly submission: S;
@@ -376,12 +435,13 @@ export interface PluginProblemRenderer<Q = JsonValue, S = JsonValue> {
 }
 ```
 
-**Related types:** [JsonValue](plugin-questions.md#jsonvalue), [PluginCleanup](plugins.md#plugincleanup), [PluginProblemEditorHandle](plugin-problems.md#pluginproblemeditorhandle), [PluginProblemEditorProps](plugin-problems.md#pluginproblemeditorprops), [PluginProblemMountContext](plugin-problems.md#pluginproblemmountcontext), [PluginProblemProcessingOutcome](plugin-problems.md#pluginproblemprocessingoutcome).
+**Related types:** [JsonValue](plugin-questions.md#jsonvalue), [PluginCleanup](plugins.md#plugincleanup), [PluginProblemDockPresentation](plugin-problems.md#pluginproblemdockpresentation), [PluginProblemEditorHandle](plugin-problems.md#pluginproblemeditorhandle), [PluginProblemEditorProps](plugin-problems.md#pluginproblemeditorprops), [PluginProblemMountContext](plugin-problems.md#pluginproblemmountcontext), [PluginProblemProcessingOutcome](plugin-problems.md#pluginproblemprocessingoutcome).
 
 **Member index** (including nested object members; inherited members are defined in the linked base types):
 
 - [id](#pluginproblemrenderer-id)
 - [supportedContractVersions](#pluginproblemrenderer-supportedcontractversions)
+- [dock](#pluginproblemrenderer-dock)
 - [mountSubmissionEditor](#pluginproblemrenderer-mountsubmissioneditor)
 - [mountSubmitted](#pluginproblemrenderer-mountsubmitted)
 
@@ -395,6 +455,12 @@ id: string;
 
 ```ts
 supportedContractVersions: number[];
+```
+
+### PluginProblemRenderer dock
+
+```ts
+dock?: PluginProblemDockPresentation;
 ```
 
 ### PluginProblemRenderer mountSubmissionEditor

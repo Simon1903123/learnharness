@@ -61,11 +61,24 @@ export interface PluginProblemEditorHandle {
   focus(): void;
   handleKeyDown?(key: PluginQuestionEditorKey): "handled" | "pass";
   appendTranscript?(text: string): void | Promise<void>;
+  /** Optional last word before a submission is captured: resolve false to keep
+   * the learner in the editor (e.g. after a plugin-owned "are you sure?"). */
+  confirmSubmit?(): boolean | Promise<boolean>;
   dispose(): void;
+}
+/** Optional native practice-dock presentation for one problem type. */
+export interface PluginProblemDockPresentation {
+  /** Submit button text; default "Submit". */
+  submitLabel?: string;
+  /** false hides the host "Your thinking" field; submissions then carry empty thinking. */
+  thinking?: boolean;
+  /** false stops plain Enter outside the editor from submitting. The button and Ctrl/Cmd+Enter still submit. */
+  enterSubmits?: boolean;
 }
 export interface PluginProblemRenderer<Q = JsonValue, S = JsonValue> {
   id: string;
   supportedContractVersions: number[];
+  dock?: PluginProblemDockPresentation;
   mountSubmissionEditor(container: HTMLElement, context: PluginProblemEditorProps<Q>): PluginProblemEditorHandle | Promise<PluginProblemEditorHandle>;
   mountSubmitted?(container: HTMLElement, context: PluginProblemMountContext<Q> & {
     readonly submission: S;

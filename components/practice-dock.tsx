@@ -54,6 +54,12 @@ export interface PracticeDockProps {
 		onThinkingChange(value: string): void;
 		ready: boolean;
 		prepare: PrepareThinkingSubmission;
+		/** Simone's fork: per-type dock presentation from the plugin renderer. */
+		submitLabel?: string;
+		/** false hides "Your thinking"; the submit row stays. */
+		showThinking?: boolean;
+		/** false: Enter outside the editor no longer submits (button and ⌘/Ctrl↵ still do). */
+		enterSubmits?: boolean;
 	};
 	hasPendingInput?: boolean;
 	preparing?: boolean;
@@ -121,7 +127,9 @@ export function PracticeDock({ viewReader, problemCallId, input, expanded, onExp
 	 * means the field is often never focused — the window-level Enter
 	 * (typing surfaces and buttons excluded) submits the trace. Mounted
 	 * while the dock is — collapsed bar included (the trace survives). */
-	useEnterSubmits(submit, rootRef);
+	const enterSubmits = customInput?.enterSubmits !== false;
+	useEnterSubmits(submit, rootRef, enterSubmits);
+	const showThinking = customInput?.showThinking !== false;
 
 	/* ── the collapsed bar ── */
 	const bar = (
@@ -163,6 +171,7 @@ export function PracticeDock({ viewReader, problemCallId, input, expanded, onExp
 				data-testid="practice-thinking-field"
 				className="m-1.5 rounded-[10px] border border-border/70 bg-background/60 transition-colors focus-within:border-primary/50"
 			>
+				{showThinking && <>
 				<div className="px-2.5 pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
 					YOUR THINKING
 				</div>
@@ -197,13 +206,14 @@ export function PracticeDock({ viewReader, problemCallId, input, expanded, onExp
 						"field-sizing-content lh-input max-h-64 min-h-16 w-full resize-none bg-transparent px-2.5 pb-2 outline-none placeholder:text-muted-foreground",
 					)}
 				/>
+				</>}
 				{/* The submit row (owner round 4, 2026-10-05): IDENTICAL to the
 				    question dock's — hint left, the SAME Button (h-9, px-3.5),
 				    one p-1 row. Corner radii concentric: shell 16 − m-1.5 (6) =
 				    field 10 − p-1 (4) = button 6. */}
 				<div className="flex items-center justify-between gap-2 p-1">
 					<span aria-hidden className="pl-1.5 text-xs text-muted-foreground">
-						{compactionRunning ? "compacting session…" : "↵ submits · ⇧↵ newline"}
+						{compactionRunning ? "compacting session…" : !showThinking ? "" : "↵ submits · ⇧↵ newline"}
 					</span>
 					<Button
 						type="button"
@@ -212,7 +222,7 @@ export function PracticeDock({ viewReader, problemCallId, input, expanded, onExp
 						onClick={() => submit()}
 						className="ml-auto h-9 rounded-[6px] px-3.5 text-sm font-medium"
 					>
-						{customInput ? "Submit" : "Submit thinking"}
+						{customInput ? (customInput.submitLabel ?? "Submit") : "Submit thinking"}
 					</Button>
 				</div>
 			</div>

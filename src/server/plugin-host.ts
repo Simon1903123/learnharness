@@ -100,6 +100,8 @@ interface Package {
 	retiring?: Promise<void>;
 }
 interface CatalogInstall { repository: string; revision: string; tree: string }
+/** Simone's fork: Core plugins enabled when the learner never chose. */
+export const CORE_ENABLED_BY_DEFAULT: ReadonlySet<string> = new Set(["fast-test"]);
 interface State { version: 1; enabled: Record<string, boolean>; communityEnabled: boolean; catalog: Record<string, CatalogInstall> }
 const errorText = (e: unknown) => e instanceof Error ? e.message : String(e);
 const exists = (p: string) => { try { fs.lstatSync(p); return true; } catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return false; throw e; } };
@@ -507,7 +509,8 @@ export function createPluginHost(deps: PluginHostDependencies) {
 			}
 			const install = state.catalog[id];
 			if (origin === "community" && candidate.info.revision && install?.revision === candidate.info.revision) candidate.info.repository = install.repository;
-			candidate.info.enabled = state.enabled[id] === true && (origin === "core" || communityEnabled);
+			// Simone's fork: the Fast test core plugin is on until the learner turns it off.
+			candidate.info.enabled = (state.enabled[id] ?? (origin === "core" && CORE_ENABLED_BY_DEFAULT.has(id))) === true && (origin === "core" || communityEnabled);
 			if (origin === "community" && retiredCatalogIds.has(id)) {
 				requireCatalogRestart(candidate, "Restart required before enabling this reinstalled version");
 				candidate.info.enabled = false;

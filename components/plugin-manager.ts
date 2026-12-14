@@ -444,8 +444,13 @@ export class PluginFrontendManager {
 				if (!renderer || typeof renderer.id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(renderer.id)) rejectRenderer("Invalid problem renderer id");
 				if (!Array.isArray(renderer.supportedContractVersions) || !renderer.supportedContractVersions.length || renderer.supportedContractVersions.some(v => !Number.isSafeInteger(v) || v < 1) || new Set(renderer.supportedContractVersions).size !== renderer.supportedContractVersions.length) rejectRenderer("Invalid problem renderer contract versions");
 				if (typeof renderer.mountSubmissionEditor !== "function" || (renderer.mountSubmitted !== undefined && typeof renderer.mountSubmitted !== "function")) rejectRenderer("Invalid problem renderer mount");
+				const dock = renderer.dock;
+				if (dock !== undefined && (dock === null || typeof dock !== "object" || Array.isArray(dock)
+					|| (dock.submitLabel !== undefined && (typeof dock.submitLabel !== "string" || !/\S/.test(dock.submitLabel) || dock.submitLabel.length > 40))
+					|| (dock.thinking !== undefined && typeof dock.thinking !== "boolean") || (dock.enterSubmits !== undefined && typeof dock.enterSubmits !== "boolean"))) rejectRenderer("Invalid problem renderer dock presentation");
 				if (life.problemRenderers.has(renderer.id)) rejectRenderer(`Duplicate problem renderer: ${renderer.id}`);
-				const owned = Object.freeze({ id: renderer.id, supportedContractVersions: Object.freeze([...renderer.supportedContractVersions]) as unknown as number[], mountSubmissionEditor: renderer.mountSubmissionEditor.bind(renderer), ...(renderer.mountSubmitted ? { mountSubmitted: renderer.mountSubmitted.bind(renderer) } : {}) });
+				const owned = Object.freeze({ id: renderer.id, supportedContractVersions: Object.freeze([...renderer.supportedContractVersions]) as unknown as number[], mountSubmissionEditor: renderer.mountSubmissionEditor.bind(renderer), ...(renderer.mountSubmitted ? { mountSubmitted: renderer.mountSubmitted.bind(renderer) } : {}),
+					...(dock ? { dock: Object.freeze({ ...(dock.submitLabel !== undefined ? { submitLabel: dock.submitLabel } : {}), ...(dock.thinking !== undefined ? { thinking: dock.thinking } : {}), ...(dock.enterSubmits !== undefined ? { enterSubmits: dock.enterSubmits } : {}) }) } : {}) });
 				const registration = Object.freeze({ pluginId: life.id, renderer: owned });
 				life.problemRenderers.set(owned.id, registration); this.publish();
 				return () => { if (life.problemRenderers.get(owned.id) === registration) { life.problemRenderers.delete(owned.id); this.publish(); } };

@@ -1,0 +1,51 @@
+.lh-fast-test { display: flex; flex-direction: column; gap: 0.6rem; }
+.lh-fast-test__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted-foreground, #8d8d8d);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lh-fast-test__counter { font-weight: 600; color: var(--foreground, #e6e6e6); }
+.lh-fast-test__question { font-size: 15px; }
+.lh-fast-test__nav { display: flex; justify-content: space-between; gap: 0.5rem; }
+.lh-fast-test__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #434343);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--color-amber-500, #f59e0b) 12%, transparent);
+}
+.lh-fast-test__confirm[hidden] { display: none; }
+.lh-fast-test__confirm-text { margin: 0; font-size: 13px; }
+.lh-fast-test__confirm-actions { display: flex; gap: 0.5rem; }
+
+.lh-fast-test-results { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; }
+.lh-fast-test-results__summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.lh-fast-test-results__score { font-size: 18px; font-weight: 600; }
+.lh-fast-test-results__counts { color: var(--muted-foreground, #8d8d8d); font-size: 13px; }
+.lh-fast-test-results__list { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.lh-fast-test-results__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border, #434343);
+  border-left-width: 3px;
+  border-radius: 0.5rem;
+}
+.lh-fast-test-results__item.is-right { border-left-color: var(--color-green-600, #16a34a); }
+.lh-fast-test-results__item.is-wrong { border-left-color: var(--color-red-600, #dc2626); }
+.lh-fast-test-results__head { display: flex; gap: 0.5rem; font-size: 12px; color: var(--muted-foreground, #8d8d8d); }
+.lh-fast-test-results__number { font-weight: 600; color: var(--foreground, #e6e6e6); }
+.lh-fast-test-results__why {
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border, #434343);
+  color: var(--muted-foreground, #8d8d8d);
+  font-size: 13px;
+}

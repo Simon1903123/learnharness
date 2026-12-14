@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SurfaceRegion, usePageSurfaceBoundary, useSurfaceChromeStyle } from "./plugin-surfaces";
-import { CornerDownLeftIcon, DumbbellIcon, GraduationCapIcon } from "lucide-react";
+import { CornerDownLeftIcon, DumbbellIcon, GraduationCapIcon, ListChecksIcon } from "lucide-react";
 import { GraphView } from "@/components/graph-view";
 import { MinimalHome } from "@/components/minimal-home";
 import { SetupDialog } from "@/components/setup-dialog";
@@ -41,6 +41,13 @@ export function clampExamCount(raw: string, other: number): number {
 	const value = Number.isFinite(n) ? Math.max(0, Math.min(EXAM_MAX_QUESTIONS, n)) : 0;
 	const capped = Math.min(value, EXAM_MAX_QUESTIONS - other);
 	return other === 0 ? Math.max(1, capped) : capped;
+}
+
+/** Simone's fork: the Fast Test opening. The prefix is what the Fast test
+ *  plugin's practice instructions recognize; a typed prefix is kept. */
+export function fastTestTitle(topic: string): string {
+	const t = topic.trim();
+	return /^fast test/i.test(t) ? t : `Fast test: ${t}`;
 }
 
 /**
@@ -125,7 +132,9 @@ export function Home({
 	 *  Not enforcing any input format — the picks are a convenience. */
 	// Simone's fork: "exam" starts a practice session titled as an exam
 	// simulation — the practice prompt's exam section takes it from there.
-	const [mode, setMode] = useState<"teach" | "practice" | "exam">("teach");
+	// "fastTest" starts one titled as a fast test — the Fast test plugin's
+	// practice instructions take it from there.
+	const [mode, setMode] = useState<"teach" | "practice" | "exam" | "fastTest">("teach");
 	const [examClosed, setExamClosed] = useState(EXAM_DEFAULT_CLOSED);
 	const [examOpen, setExamOpen] = useState(EXAM_DEFAULT_OPEN);
 	const [practiceProps, setPracticeProps] = useState<{ id: string; name: string; statement: string }[]>([]);
@@ -181,8 +190,8 @@ export function Home({
 			// before the learner's first user message, propositions + the
 			// chains among them); the prompt stays the learner's own words.
 			const target = await starterRef.current.start({
-				title: mode === "exam" ? examTitle(t, examClosed, examOpen) : t,
-				...(mode === "practice" || mode === "exam" ? { kind: "practice" } : {}),
+				title: mode === "exam" ? examTitle(t, examClosed, examOpen) : mode === "fastTest" ? fastTestTitle(t) : t,
+				...(mode === "practice" || mode === "exam" || mode === "fastTest" ? { kind: "practice" } : {}),
 				...(practiceProps.length > 0 ? { graphContext: { propositions: practiceProps } } : {}),
 			}, fetch, JSON.stringify(catalog?.slots.strong));
 			router.push(target);
@@ -248,7 +257,7 @@ export function Home({
 					    shows the pick HINT so the affordance is discoverable;
 					    teaching mode with nothing picked renders nothing. */}
 					<ComposerActions
-						picker={(practiceProps.length > 0 || mode === "practice" || mode === "exam") && (
+						picker={(practiceProps.length > 0 || mode === "practice" || mode === "exam" || mode === "fastTest") && (
 							<NodePickerControl
 								count={practiceProps.length}
 								onOpen={() => setChainSelectOpen(true)}
@@ -304,7 +313,7 @@ export function Home({
 								void start();
 							}
 						}}
-						placeholder={mode === "exam" ? "What should the exam cover? (e.g. chapters 1–3 — attach your summaries)" : mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
+						placeholder={mode === "exam" ? "What should the exam cover? (e.g. chapters 1–3 — attach your summaries)" : mode === "fastTest" ? "What should the fast test cover? (attach your PDFs — all of it is covered)" : mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
 						autoFocus
 						className="field-sizing-content lh-input max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 outline-none placeholder:text-muted-foreground"
 					/>
@@ -329,7 +338,7 @@ export function Home({
 						turns={[] as TurnUsage[]}
 						leadingSlot={
 							<div className="flex items-center gap-0.5 rounded-md border border-border/60 bg-background p-0.5" data-testid="home-mode-switch">
-								{(["teach", "practice", "exam"] as const).map((m) => (
+								{(["teach", "practice", "exam", "fastTest"] as const).map((m) => (
 									<button
 										key={m}
 										type="button"
@@ -344,7 +353,8 @@ export function Home({
 									>
 										{m === "practice" ? <DumbbellIcon aria-hidden="true" className="size-3" /> : null}
 										{m === "exam" ? <GraduationCapIcon aria-hidden="true" className="size-3" /> : null}
-										{m === "teach" ? "Teach" : m === "practice" ? "Practice" : "Exam"}
+										{m === "fastTest" ? <ListChecksIcon aria-hidden="true" className="size-3" /> : null}
+										{m === "teach" ? "Teach" : m === "practice" ? "Practice" : m === "exam" ? "Exam" : "Fast Test"}
 									</button>
 								))}
 								{mode === "exam" && (

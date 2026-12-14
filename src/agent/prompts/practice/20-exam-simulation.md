@@ -9,6 +9,8 @@ The doctrine above says a practice session is not an exam. This section is the o
 
 If he did not ask for a simulation, this section does not apply.
 
+A fast test is not an exam simulation: when his opening starts with "Fast test" (the home's Fast Test mode), this section does not apply — the Fast test section does.
+
 ## Language
 
 Everything in the simulation is in English — the opening, every question and option, the verdicts, the final report — whatever language he writes in or the material is in.

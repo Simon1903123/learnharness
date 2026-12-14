@@ -45,3 +45,38 @@ test("server-read availability gates practice sends, and active draft identity s
   assert.equal(await model.send(input), false); assert.equal(posts, 1); assert.equal(model.pluginProblemDraft(snapshot), draft);
   assert.equal(draft.thinking, "trace"); assert.deepEqual(draft.submission, { status: "ready", value: "draft code" });
 });
+
+test("Simone's fork: a problem renderer may set the dock's Finish label, hide thinking and stop Enter-anywhere", async () => {
+  const info: PluginInfo = { id: "one", origin: "community", enabled: true, status: "active", revision: "1", manifest: { apiVersion: 1, id: "one", name: "one", version: "1.0.0", minAppVersion: "0.4.1", main: "index.js" } };
+  const contexts: PluginFrontendContext[] = [];
+  const editor = { mountSubmissionEditor() { return { update() {}, focus() {}, dispose() {} }; } };
+  const manager = new PluginFrontendManager({ fetch: async () => Response.json({}), pathname: () => "/", navigate() {}, async importModule() { return { activate(context) {
+    contexts.push(context);
+    context.registerProblemRenderer({ id: "test", supportedContractVersions: [1], dock: { submitLabel: "Finish", thinking: false, enterSubmits: false }, ...editor });
+  } }; } });
+  try {
+    manager.reconcile([info]); await new Promise<void>(resolve => setImmediate(resolve));
+    const [registration] = manager.getSnapshot().problemRenderers!;
+    assert.deepEqual(registration!.renderer.dock, { submitLabel: "Finish", thinking: false, enterSubmits: false });
+    assert.ok(Object.isFrozen(registration!.renderer.dock));
+    for (const dock of [{ submitLabel: " " }, { thinking: "no" }, { enterSubmits: 0 }, null]) {
+      assert.throws(() => contexts[0]!.registerProblemRenderer({ id: "bad", supportedContractVersions: [1], dock: dock as never, ...editor }), /dock presentation/);
+    }
+  } finally { manager.dispose(); }
+});
+
+test("Simone's fork: an editor's confirmSubmit decides, and no hook confirms", async () => {
+  const { createProblemEditorLease } = await import("../components/plugin-question-editor.ts");
+  const lease = (handle: object) => {
+    const generation = createProblemEditorLease({ props: {} as PluginProblemEditorProps, publish() {}, changed() {}, failed() {} });
+    generation.adopt({ update() {}, focus() {}, dispose() {}, ...handle });
+    return generation;
+  };
+  assert.equal(await lease({}).confirm(), true);
+  assert.equal(await lease({ confirmSubmit: () => false }).confirm(), false);
+  assert.equal(await lease({ confirmSubmit: async () => true }).confirm(), true);
+  const failing = lease({ confirmSubmit() { throw new Error("boom"); } });
+  assert.equal(await failing.confirm(), false); assert.equal(failing.mounted, false);
+  const disposed = lease({ confirmSubmit: () => true }); disposed.dispose();
+  assert.equal(await disposed.confirm(), false);
+});

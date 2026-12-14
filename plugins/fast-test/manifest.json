@@ -1,0 +1,11 @@
+{
+  "apiVersion": 1,
+  "id": "fast-test",
+  "name": "Fast test",
+  "version": "0.1.0",
+  "minAppVersion": "0.8.0",
+  "description": "A 30-question multiple-choice test. Move back and forth between questions, then finish to get a 1–100 score and the full list, with a short explanation under every question you missed.",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}
